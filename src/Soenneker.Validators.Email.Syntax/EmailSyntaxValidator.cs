@@ -15,7 +15,7 @@ public sealed class EmailSyntaxValidator : Validator.Validator, IEmailSyntaxVali
     {
         bool result = EmailValidator.Validate(email, allowTopLevelDomains, allowInternational);
 
-        if (!result && logOnInvalid)
+        if (!result && logOnInvalid && Logger.IsEnabled(LogLevel.Debug))
             Logger.LogDebug("Email ({email}) did not pass validation", email);
 
         return result;
