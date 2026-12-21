@@ -1,4 +1,5 @@
-﻿using EmailValidation;
+﻿using System;
+using EmailValidation;
 using Microsoft.Extensions.Logging;
 using Soenneker.Validators.Email.Syntax.Abstract;
 
@@ -7,6 +8,9 @@ namespace Soenneker.Validators.Email.Syntax;
 /// <inheritdoc cref="IEmailSyntaxValidator" />
 public sealed class EmailSyntaxValidator : Validator.Validator, IEmailSyntaxValidator
 {
+    private static readonly Action<ILogger, string, Exception?> _logInvalid =
+        LoggerMessage.Define<string>(LogLevel.Debug, default, "Email ({email}) did not pass validation", new LogDefineOptions { SkipEnabledCheck = true });
+
     public EmailSyntaxValidator(ILogger<EmailSyntaxValidator> logger) : base(logger)
     {
     }
@@ -16,7 +20,7 @@ public sealed class EmailSyntaxValidator : Validator.Validator, IEmailSyntaxVali
         bool result = EmailValidator.Validate(email, allowTopLevelDomains, allowInternational);
 
         if (!result && logOnInvalid && Logger.IsEnabled(LogLevel.Debug))
-            Logger.LogDebug("Email ({email}) did not pass validation", email);
+            _logInvalid(Logger, email, null);
 
         return result;
     }
